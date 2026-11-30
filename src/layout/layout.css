@@ -1,0 +1,137 @@
+.app {
+  display: grid;
+  grid-template-columns: 200px 1fr;
+  min-height: 100vh;
+}
+
+.sidebar {
+  background: var(--side-bg);
+  color: var(--side-fg);
+  padding: 16px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  box-sizing: border-box;
+}
+
+.brand {
+  font-weight: 700;
+  font-size: 16px;
+  color: #fff;
+  padding: 4px 10px 14px;
+}
+
+.side-link {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 9px 12px;
+  border-radius: 8px;
+  color: inherit;
+  text-decoration: none;
+}
+.side-link:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+.side-link.active {
+  background: var(--accent);
+  color: #fff;
+  font-weight: 700;
+}
+
+.side-footer {
+  margin-top: auto;
+}
+
+.main {
+  padding: 24px 28px 40px;
+  min-width: 0;
+  max-width: 1200px;
+}
+
+.bottom-tabs,
+.more-backdrop {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .app {
+    grid-template-columns: 1fr;
+  }
+  .sidebar {
+    display: none;
+  }
+  .main {
+    padding: 16px 16px 90px;
+  }
+  .bottom-tabs {
+    display: flex;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding-bottom: env(safe-area-inset-bottom);
+    z-index: 20;
+  }
+  .tab {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 8px 0 6px;
+    font-size: 11px;
+    color: var(--muted);
+    text-decoration: none;
+    background: none;
+    border: none;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .tab .icon {
+    font-size: 20px;
+  }
+  .tab.active {
+    color: var(--accent);
+    font-weight: 700;
+  }
+  .more-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.3);
+    z-index: 15;
+  }
+  .more-menu {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    bottom: 76px;
+    background: var(--surface);
+    border-radius: 14px;
+    padding: 8px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+  }
+  .more-link {
+    display: block;
+    padding: 14px 12px;
+    color: var(--fg);
+    text-decoration: none;
+    border-radius: 8px;
+    font-size: 15px;
+  }
+  .more-link.active {
+    background: var(--accent-soft);
+    font-weight: 700;
+  }
+  .more-footer {
+    border-top: 1px solid var(--border);
+    margin-top: 6px;
+    padding-top: 6px;
+  }
+}
