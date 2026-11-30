@@ -3,6 +3,7 @@ import AuthGate from './auth/AuthGate'
 import LogoutButton from './auth/LogoutButton'
 import Layout from './layout/Layout'
 import AccountsPage from './features/accounts/AccountsPage'
+import { VaultProvider } from './features/accounts/VaultContext'
 import ApprovalPage from './features/approval/ApprovalPage'
 import ContactsPage from './features/contacts/ContactsPage'
 import DiaryPage from './features/diary/DiaryPage'
@@ -14,6 +15,7 @@ import WorkLogsPage from './features/worklogs/WorkLogsPage'
 export default function App() {
   return (
     <AuthGate>
+      <VaultProvider>
       <HashRouter>
         <Routes>
           <Route element={<Layout footer={<LogoutButton />} />}>
@@ -28,6 +30,7 @@ export default function App() {
           </Route>
         </Routes>
       </HashRouter>
+      </VaultProvider>
     </AuthGate>
   )
 }
