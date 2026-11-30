@@ -9,6 +9,7 @@ export type TableApi<T> = {
   error: string | null
   reload(): Promise<void>
   add(v: Partial<T>): Promise<T>
+  addMany(vs: Partial<T>[]): Promise<void>
   update(id: string, v: Partial<T>): Promise<void>
   remove(id: string): Promise<void>
 }
@@ -51,6 +52,16 @@ export function useTable<T extends { id: string }>(table: string, opts: Opts = {
     [table, fetchRows],
   )
 
+  const addMany = useCallback(
+    async (vs: Partial<T>[]) => {
+      if (vs.length === 0) return
+      const { error } = await supabase.from(table).insert(vs as never)
+      if (error) throw new Error(error.message)
+      await fetchRows()
+    },
+    [table, fetchRows],
+  )
+
   const update = useCallback(
     async (id: string, v: Partial<T>) => {
       const { error } = await supabase.from(table).update(v as never).eq('id', id)
@@ -69,5 +80,5 @@ export function useTable<T extends { id: string }>(table: string, opts: Opts = {
     [table, fetchRows],
   )
 
-  return { rows, loading, error, reload, add, update, remove }
+  return { rows, loading, error, reload, add, addMany, update, remove }
 }
