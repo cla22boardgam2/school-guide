@@ -43,7 +43,7 @@ export function useTable<T extends { id: string }>(table: string, opts: Opts = {
 
   const add = useCallback(
     async (v: Partial<T>) => {
-      const { data, error } = await supabase.from(table).insert(v).select().single()
+      const { data, error } = await supabase.from(table).insert(v as never).select().single()
       if (error) throw new Error(error.message)
       await fetchRows()
       return data as T
@@ -53,7 +53,7 @@ export function useTable<T extends { id: string }>(table: string, opts: Opts = {
 
   const update = useCallback(
     async (id: string, v: Partial<T>) => {
-      const { error } = await supabase.from(table).update(v).eq('id', id)
+      const { error } = await supabase.from(table).update(v as never).eq('id', id)
       if (error) throw new Error(error.message)
       await fetchRows()
     },
