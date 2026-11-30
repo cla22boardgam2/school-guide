@@ -1,0 +1,27 @@
+name: Keep Supabase awake
+
+# Supabase 무료 프로젝트는 1주일 동안 요청이 없으면 잠든다. 3일마다 가볍게 한 번 깨운다.
+on:
+  schedule:
+    - cron: '0 0 */3 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Supabase
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          KEY: ${{ vars.SUPABASE_ANON_KEY }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$KEY" ]; then
+            echo "SUPABASE_URL / SUPABASE_ANON_KEY 변수가 없어요"; exit 1
+          fi
+          # 로그인하지 않은 요청이라 RLS 때문에 빈 배열([])이 나오는 게 정상
+          curl -fsS "$SUPABASE_URL/rest/v1/approval_lines?select=id&limit=1" \
+            -H "apikey: $KEY"
+          echo
