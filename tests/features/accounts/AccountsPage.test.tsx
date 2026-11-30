@@ -42,9 +42,28 @@ describe('AccountsPage', () => {
     expect(await screen.findByText(/잠금 비밀번호를 잊으면 저장된 계정 정보는 복구할 수 없어요/)).toBeInTheDocument()
     await user.type(screen.getByLabelText('새 잠금 비밀번호'), 'abcd1234')
     await user.type(screen.getByLabelText('잠금 비밀번호 확인'), 'abcd12')
+    expect(screen.getByText(/로그인 비밀번호와 다른/)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: '잠금 비밀번호 정하기' })).toBeDisabled()
     await user.type(screen.getByLabelText('잠금 비밀번호 확인'), '34')
     expect(screen.getByRole('button', { name: '잠금 비밀번호 정하기' })).toBeEnabled()
+  })
+
+  it('lock password needs at least 8 characters', async () => {
+    const user = userEvent.setup()
+    renderPage()
+    await user.type(await screen.findByLabelText('새 잠금 비밀번호'), '1234567')
+    await user.type(screen.getByLabelText('잠금 비밀번호 확인'), '1234567')
+    expect(screen.getByRole('button', { name: '잠금 비밀번호 정하기' })).toBeDisabled()
+    await user.type(screen.getByLabelText('새 잠금 비밀번호'), '8')
+    await user.type(screen.getByLabelText('잠금 비밀번호 확인'), '8')
+    expect(screen.getByRole('button', { name: '잠금 비밀번호 정하기' })).toBeEnabled()
+  })
+
+  it('account url without scheme becomes https link', async () => {
+    await seedVaultWithAccount()
+    fake.rows('accounts')[0].url = 'neis.go.kr'
+    renderPage()
+    expect(await screen.findByRole('link', { name: 'neis.go.kr' })).toHaveAttribute('href', 'https://neis.go.kr')
   })
 
   it('locked hides secrets but shows site names', async () => {

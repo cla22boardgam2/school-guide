@@ -26,7 +26,7 @@ describe('DiaryPage', () => {
     render(<DiaryPage />)
     await waitFor(() => expect(screen.getByTestId(`day-${today}`)).toHaveAttribute('data-has-entry', 'true'))
     expect(screen.getByTestId(`day-${otherDay}`)).toHaveAttribute('data-has-entry', 'false')
-    expect(screen.getByLabelText('메모')).toHaveValue('학부모 상담 2건')
+    await waitFor(() => expect(screen.getByLabelText('메모')).toHaveValue('학부모 상담 2건'))
   })
 
   it('save adds when no entry, updates when present', async () => {

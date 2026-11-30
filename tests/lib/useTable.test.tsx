@@ -54,6 +54,13 @@ describe('useTable', () => {
     expect(fake.rows('things').map((r) => r.name)).toEqual(['c'])
   })
 
+  it('loads more than 1000 rows', async () => {
+    fake.seed('things', Array.from({ length: 1500 }, (_, i) => ({ name: 'r' + i, n: i })))
+    render(<Probe />)
+    await waitFor(() => expect(screen.getAllByRole('listitem')).toHaveLength(1500))
+    expect(screen.getAllByRole('listitem')[1499].textContent).toBe('r1499')
+  })
+
   it('exposes error and retries', async () => {
     fake.failSelect = 'Failed to fetch'
     render(<Probe />)

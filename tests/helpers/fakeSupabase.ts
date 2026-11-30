@@ -87,7 +87,7 @@ class Query implements PromiseLike<Result> {
   private action: 'select' | 'insert' | 'update' | 'delete' | 'upsert' = 'select'
   private payload: unknown
   private filters: [string, unknown][] = []
-  private orderBy: { col: string; asc: boolean } | null = null
+  private orders: { col: string; asc: boolean }[] = []
   private singleMode: 'single' | 'maybe' | null = null
   private returning = false
   private onConflict: string | undefined
@@ -132,12 +132,19 @@ class Query implements PromiseLike<Result> {
     return this
   }
   order(col: string, opts?: { ascending?: boolean }) {
-    this.orderBy = { col, asc: opts?.ascending ?? true }
+    this.orders.push({ col, asc: opts?.ascending ?? true })
     return this
   }
   limit(_n: number) {
     return this
   }
+  range(from: number, to: number) {
+    this.rangeFrom = from
+    this.rangeTo = to
+    return this
+  }
+  private rangeFrom = 0
+  private rangeTo: number | null = null
   maybeSingle() {
     this.singleMode = 'maybe'
     return this
@@ -159,10 +166,19 @@ class Query implements PromiseLike<Result> {
     if (this.action === 'select') {
       if (this.db.failSelect) return { data: null, error: { message: this.db.failSelect } }
       let out = rows.filter((r) => this.match(r))
-      if (this.orderBy) {
-        const { col, asc } = this.orderBy
-        out = [...out].sort((a, b) => ((a[col] as never) > (b[col] as never) ? 1 : (a[col] as never) < (b[col] as never) ? -1 : 0) * (asc ? 1 : -1))
+      if (this.orders.length) {
+        const cmp = (x: unknown, y: unknown) => ((x as never) > (y as never) ? 1 : (x as never) < (y as never) ? -1 : 0)
+        out = [...out].sort((a, b) => {
+          for (const { col, asc } of this.orders) {
+            const c = cmp(a[col], b[col]) * (asc ? 1 : -1)
+            if (c) return c
+          }
+          return 0
+        })
       }
+      // 실제 PostgREST 처럼 한 번에 최대 1000행
+      const end = this.rangeTo === null ? this.rangeFrom + 1000 : Math.min(this.rangeTo + 1, this.rangeFrom + 1000)
+      out = out.slice(this.rangeFrom, end)
       return this.finish(out)
     }
     if (this.action === 'insert') {

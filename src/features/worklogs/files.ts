@@ -1,3 +1,4 @@
+import { saveBlob } from '../../lib/saveBlob'
 import { supabase } from '../../lib/supabase'
 import type { WorkFile } from '../../lib/types'
 
@@ -34,15 +35,11 @@ export async function uploadWorkFile(userId: string, logId: string, file: File):
   return data as WorkFile
 }
 
+/** 파일을 받아 와서 원래 한글 이름 그대로 저장한다 (서명 주소의 download 이름은 한글이 깨질 수 있음). */
 export async function downloadWorkFile(f: WorkFile): Promise<void> {
-  const { data, error } = await supabase.storage.from(BUCKET).createSignedUrl(f.storage_path, 60, { download: f.file_name })
-  if (error || !data) throw new Error(error?.message ?? '주소를 만들지 못했어요')
-  const a = document.createElement('a')
-  a.href = data.signedUrl
-  a.rel = 'noopener'
-  document.body.appendChild(a)
-  a.click()
-  a.remove()
+  const { data, error } = await supabase.storage.from(BUCKET).download(f.storage_path)
+  if (error || !data) throw new Error(error?.message ?? '파일을 받지 못했어요')
+  saveBlob(data, f.file_name)
 }
 
 export async function removeStorageFiles(files: WorkFile[]): Promise<void> {

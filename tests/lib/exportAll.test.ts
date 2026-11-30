@@ -66,6 +66,16 @@ describe('exportAll', () => {
     expect(result.missing).toEqual([])
   })
 
+  it('exports more than 1000 diary rows', async () => {
+    fake.seed('diary', Array.from({ length: 1200 }, (_, i) => ({ date: 'd' + i, content: 'c' })))
+    let saved: Blob | null = null
+    await exportAll((b) => {
+      saved = b
+    })
+    const zip = await open(saved!)
+    expect(JSON.parse(await zip.file('data.json')!.async('string')).diary).toHaveLength(1200)
+  })
+
   it('reports files it could not download but still saves', async () => {
     const [log] = fake.seed('work_logs', [{ title: 't', date: '2026-11-30', tags: [] }])
     fake.seed('work_files', [{ work_log_id: log.id, file_name: '없는파일.pdf', storage_path: 'u1/x/gone.pdf', size: 3 }])

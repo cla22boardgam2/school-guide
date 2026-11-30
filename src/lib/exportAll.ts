@@ -1,6 +1,8 @@
 import JSZip from 'jszip'
 import { BUCKET } from '../features/worklogs/files'
 import { todayLocal } from './date'
+import { saveBlob } from './saveBlob'
+import { selectAll } from './selectAll'
 import { supabase } from './supabase'
 import type { WorkFile } from './types'
 
@@ -43,21 +45,10 @@ export async function buildExportZip(data: { tables: Record<string, unknown[]>; 
   return zip.generateAsync({ type: 'blob' })
 }
 
-function saveBlob(blob: Blob, name: string) {
-  const url = URL.createObjectURL(blob)
-  const a = document.createElement('a')
-  a.href = url
-  a.download = name
-  document.body.appendChild(a)
-  a.click()
-  a.remove()
-  setTimeout(() => URL.revokeObjectURL(url), 10000)
-}
-
 export async function exportAll(save: (blob: Blob, name: string) => void = saveBlob): Promise<{ missing: string[] }> {
   const tables: Record<string, unknown[]> = {}
   for (const t of EXPORT_TABLES) {
-    const { data, error } = await supabase.from(t).select('*')
+    const { data, error } = await (t === 'user_settings' ? selectAll<unknown>(t, 'user_id', true, null) : selectAll<unknown>(t, 'id'))
     if (error) throw new Error(`${t}: ${error.message}`)
     tables[t] = data ?? []
   }

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { selectAll } from './selectAll'
 import { supabase } from './supabase'
 
 type Opts = { orderBy?: string; ascending?: boolean }
@@ -21,9 +22,7 @@ export function useTable<T extends { id: string }>(table: string, opts: Opts = {
   const [error, setError] = useState<string | null>(null)
 
   const fetchRows = useCallback(async () => {
-    let q = supabase.from(table).select('*')
-    if (orderBy) q = q.order(orderBy, { ascending })
-    const { data, error } = await q
+    const { data, error } = await selectAll<T>(table, orderBy, ascending)
     if (error) {
       setError(error.message)
     } else {

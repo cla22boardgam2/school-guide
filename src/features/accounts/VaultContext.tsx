@@ -5,6 +5,7 @@ import type { Account, UserSettings } from '../../lib/types'
 import { checkKey, decryptJson, deriveKey, encryptJson, makeVerifier, newSalt, type AccountSecret } from '../../lib/vault'
 
 export const AUTO_LOCK_MS = 10 * 60 * 1000
+export const MIN_LOCK_LENGTH = 8
 
 export type VaultStatus = 'loading' | 'needs-setup' | 'locked' | 'unlocked' | 'error'
 
@@ -68,6 +69,14 @@ export function VaultProvider({ children }: { children: ReactNode }) {
   const setup = useCallback(
     async (pw: string) => {
       if (!userId) throw new Error('로그인이 필요해요')
+      if (pw.length < MIN_LOCK_LENGTH) throw new Error(`잠금 비밀번호는 ${MIN_LOCK_LENGTH}자 이상이어야 해요`)
+      // 다른 기기에서 이미 정했다면 덮어쓰지 않는다 (덮어쓰면 그쪽에서 저장한 계정을 영영 못 연다)
+      const cur = await supabase.from('user_settings').select('*').eq('user_id', userId).maybeSingle()
+      if (cur.error) throw new Error(cur.error.message)
+      if ((cur.data as UserSettings | null)?.vault_verifier) {
+        await reload()
+        throw new Error('이미 다른 기기에서 잠금 비밀번호를 정했어요. 그 비밀번호로 열어 주세요.')
+      }
       const salt = newSalt()
       const key = await deriveKey(pw, salt)
       const v = await makeVerifier(key)
@@ -79,7 +88,7 @@ export function VaultProvider({ children }: { children: ReactNode }) {
       setStatus('unlocked')
       startTimer()
     },
-    [userId, startTimer],
+    [userId, startTimer, reload],
   )
 
   const unlock = useCallback(

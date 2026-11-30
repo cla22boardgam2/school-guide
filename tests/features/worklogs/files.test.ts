@@ -46,11 +46,17 @@ describe('work files', () => {
     expect(fake.rows('work_files')).toHaveLength(1)
   })
 
-  it('download asks for a short signed url with original name', async () => {
-    const f = { id: 'f', created_at: '', updated_at: '', work_log_id: 'l1', file_name: '계획서.hwp', storage_path: 'u1/l1/x.hwp', size: 1 } as WorkFile
-    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+  it('download fetches the blob and saves it under the original korean name', async () => {
+    fake.files['u1/l1/x.hwp'] = new Blob(['hwp'])
+    const f = { id: 'f', created_at: '', updated_at: '', work_log_id: 'l1', file_name: '체험학습 계획서(안).hwp', storage_path: 'u1/l1/x.hwp', size: 1 } as WorkFile
+    URL.createObjectURL = vi.fn(() => 'blob:x')
+    URL.revokeObjectURL = vi.fn()
+    let saved = ''
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
+      saved = this.download
+    })
     await downloadWorkFile(f)
-    expect(fake.storageCalls[0]).toEqual({ action: 'createSignedUrl', args: ['u1/l1/x.hwp', 60, { download: '계획서.hwp' }] })
-    expect(click).toHaveBeenCalled()
+    expect(fake.storageCalls[0]).toEqual({ action: 'download', args: ['u1/l1/x.hwp'] })
+    expect(saved).toBe('체험학습 계획서(안).hwp')
   })
 })

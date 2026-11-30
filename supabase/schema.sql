@@ -122,6 +122,15 @@ begin
   end loop;
 end $$;
 
+-- 앱(로그인한 사용자)이 표를 쓸 수 있게 권한을 준다. 실제로 볼 수 있는 행은 위의 RLS가 본인 것만으로 제한한다.
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on
+  public.approval_lines, public.contacts, public.accounts, public.supplies,
+  public.work_logs, public.work_files, public.diary, public.user_settings
+  to authenticated;
+-- 잠들기 방지 작업이 로그인 없이 한 번 물어볼 수 있게 (RLS 때문에 항상 빈 결과만 나옴)
+grant select on public.approval_lines to anon;
+
 -- 첨부파일 저장소 (비공개)
 insert into storage.buckets (id, name, public)
 values ('work-files', 'work-files', false)

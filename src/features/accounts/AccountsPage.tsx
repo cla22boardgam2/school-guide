@@ -5,7 +5,8 @@ import type { AccountSecret } from '../../lib/vault'
 import EmptyState from '../../ui/EmptyState'
 import ErrorBox from '../../ui/ErrorBox'
 import Modal from '../../ui/Modal'
-import { useVault } from './VaultContext'
+import { normalizeUrl } from '../../lib/url'
+import { MIN_LOCK_LENGTH, useVault } from './VaultContext'
 
 type Draft = { id?: string; site_name: string; url: string } & AccountSecret
 
@@ -57,7 +58,7 @@ export default function AccountsPage() {
 
   async function save(d: Draft) {
     const enc = await vault.encrypt({ username: d.username, password: d.password, memo: d.memo })
-    const v = { site_name: d.site_name.trim(), url: d.url.trim(), ...enc }
+    const v = { site_name: d.site_name.trim(), url: normalizeUrl(d.url), ...enc }
     if (d.id) await t.update(d.id, v)
     else await t.add(v)
     setDraft(null)
@@ -121,7 +122,7 @@ export default function AccountsPage() {
                     <strong>{a.site_name}</strong>
                     {a.url && (
                       <div>
-                        <a href={a.url} target="_blank" rel="noreferrer noopener" style={{ fontSize: 12 }}>
+                        <a href={normalizeUrl(a.url) || undefined} target="_blank" rel="noreferrer noopener" style={{ fontSize: 12 }}>
                           {a.url}
                         </a>
                       </div>
@@ -217,7 +218,7 @@ function VaultSetup({ onSetup }: { onSetup: (pw: string) => Promise<void> }) {
   const [b, setB] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
-  const ok = a.length >= 4 && a === b
+  const ok = a.length >= MIN_LOCK_LENGTH && a === b
 
   return (
     <div style={{ maxWidth: 480 }}>
@@ -238,7 +239,7 @@ function VaultSetup({ onSetup }: { onSetup: (pw: string) => Promise<void> }) {
           <input type="password" autoComplete="new-password" value={b} onChange={(e) => setB(e.target.value)} />
         </label>
         {b && a !== b && <div className="error-text">두 비밀번호가 달라요</div>}
-        {a && a.length < 4 && <div className="muted" style={{ fontSize: 12 }}>4자 이상으로 정해 주세요</div>}
+        {a && a.length < MIN_LOCK_LENGTH && <div className="muted" style={{ fontSize: 12 }}>{MIN_LOCK_LENGTH}자 이상으로 정해 주세요. 짧으면 암호화가 쉽게 풀릴 수 있어요.</div>}
         {error && <div className="error-text">{error}</div>}
         <div className="form-actions">
           <button

@@ -38,6 +38,23 @@ describe('parseContactPaste', () => {
     expect(r.rows).toEqual([{ department: '보건실', name: '이○○', role: '', extension: '105' }])
   })
 
+  it('blank extension in a 4-column row is an error, not a shifted row', () => {
+    const r = parseContactPaste('교무실\t박○○\t교감\t\n행정실\t김○○\t주무관\t110')
+    expect(r.rows).toEqual([{ department: '행정실', name: '김○○', role: '주무관', extension: '110' }])
+    expect(r.errors.map((e) => e.line)).toEqual([1])
+  })
+
+  it('skips a header that comes after a title row', () => {
+    const r = parseContactPaste('2026 교직원 내선표\n부서명\t성명\t직위\t내선번호\n교무실\t박○○\t교감\t100')
+    expect(r.rows).toEqual([{ department: '교무실', name: '박○○', role: '교감', extension: '100' }])
+    expect(r.errors.map((e) => e.line)).toEqual([1])
+  })
+
+  it('ignores extra empty trailing columns', () => {
+    const r = parseContactPaste('교무실\t박○○\t교감\t100\t\t')
+    expect(r.rows).toEqual([{ department: '교무실', name: '박○○', role: '교감', extension: '100' }])
+  })
+
   it('accepts comma separated text as fallback', () => {
     const r = parseContactPaste('교무실, 박○○, 교감, 100')
     expect(r.rows).toEqual([{ department: '교무실', name: '박○○', role: '교감', extension: '100' }])

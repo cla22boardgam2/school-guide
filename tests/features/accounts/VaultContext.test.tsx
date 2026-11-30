@@ -35,11 +35,29 @@ describe('VaultContext', () => {
   it('setup stores verifier, not the password', async () => {
     const { result } = renderHook(() => useVault(), { wrapper })
     await waitFor(() => expect(result.current.status).toBe('needs-setup'))
-    await act(() => result.current.setup('나의잠금1234'))
+    await act(() => result.current.setup('나의잠금비밀1234'))
     expect(result.current.status).toBe('unlocked')
     const row = fake.rows('user_settings')[0]
     expect(row.vault_verifier).toBeTruthy()
     expect(JSON.stringify(row)).not.toContain('나의잠금1234')
+  })
+
+  it('setup refuses when another device already set a lock password', async () => {
+    const { result } = renderHook(() => useVault(), { wrapper })
+    await waitFor(() => expect(result.current.status).toBe('needs-setup'))
+    await seedVault('phone-pass-123')
+    const before = JSON.stringify(fake.rows('user_settings'))
+    await act(async () => {
+      await expect(result.current.setup('pc-pass-12345')).rejects.toThrow('이미 다른 기기에서')
+    })
+    expect(JSON.stringify(fake.rows('user_settings'))).toBe(before)
+    expect(result.current.status).toBe('locked')
+  })
+
+  it('min length enforced in setup too', async () => {
+    const { result } = renderHook(() => useVault(), { wrapper })
+    await waitFor(() => expect(result.current.status).toBe('needs-setup'))
+    await expect(result.current.setup('short')).rejects.toThrow('8자')
   })
 
   it('unlock with wrong password stays locked and changes nothing', async () => {
