@@ -45,6 +45,11 @@
 .side-footer {
   margin-top: auto;
 }
+.side-footer .btn {
+  background: transparent;
+  color: var(--side-fg);
+  border-color: rgba(255, 255, 255, 0.25);
+}
 
 .main {
   padding: 24px 28px 40px;

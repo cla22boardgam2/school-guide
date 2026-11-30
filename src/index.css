@@ -240,4 +240,23 @@ textarea:focus {
     max-width: none;
     order: 3;
   }
+  .table.compact tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 6px;
+    padding: 6px 8px;
+  }
+  .table.compact td {
+    display: block;
+    padding: 2px 0;
+    width: auto !important;
+  }
+  .table.compact td:empty {
+    display: none;
+  }
+  .table.compact td.grow {
+    flex: 1;
+    min-width: 0;
+  }
 }

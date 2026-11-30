@@ -48,7 +48,7 @@ export default function ContactsPage() {
         groups.map((g) => (
           <section key={g.department} style={{ marginBottom: 18 }}>
             <h2>{g.department}</h2>
-            <table className="table responsive">
+            <table className="table responsive compact">
               <tbody>
                 {g.items.map((c) => (
                   <tr key={c.id}>
@@ -67,7 +67,7 @@ export default function ContactsPage() {
                     <td>
                       <strong data-testid="contact-name">{c.name}</strong>
                     </td>
-                    <td className="muted">{c.role}</td>
+                    <td className="muted grow">{c.role}</td>
                     <td>
                       <a href={`tel:${c.extension}`} style={{ fontWeight: 700, fontSize: 15 }}>
                         {c.extension}
