@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useSession } from '../../auth/session'
 import { exportAll } from '../../lib/exportAll'
+import PasswordForm from './PasswordForm'
 
 export default function SettingsPage() {
   const { session, signOut } = useSession()
@@ -45,6 +46,15 @@ export default function SettingsPage() {
           로그아웃
         </button>
       </section>
+      {session?.user?.email && (
+        <section className="card" style={{ marginTop: 12 }}>
+          <h2>로그인 비밀번호 바꾸기</h2>
+          <p className="muted" style={{ marginTop: 0 }}>
+            처음 받은 임시 비밀번호는 여기서 나만 아는 비밀번호로 바꿔 주세요. 다른 사이트에서 쓰는 비밀번호와 다르게 정하는 게 안전해요. (사이트 계정의 잠금 비밀번호와는 따로예요.)
+          </p>
+          <PasswordForm email={session.user.email} />
+        </section>
+      )}
     </div>
   )
 }

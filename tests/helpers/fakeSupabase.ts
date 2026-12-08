@@ -11,6 +11,9 @@ export class FakeSupabase {
   session: { user: { id: string; email: string } } | null = { user: { id: 'u1', email: 't@school.kr' } }
   failSelect: string | null = null
   failSignIn = false
+  failUpdateUser: { message: string; code?: string } | null = null
+  signInCalls: { email: string; password: string }[] = []
+  updateUserCalls: { password?: string }[] = []
   calls: { table: string; action: string; payload?: unknown }[] = []
   storageCalls: { action: string; args: unknown[] }[] = []
   private authListeners: ((ev: string, s: unknown) => void)[] = []
@@ -21,6 +24,9 @@ export class FakeSupabase {
     this.session = { user: { id: 'u1', email: 't@school.kr' } }
     this.failSelect = null
     this.failSignIn = false
+    this.failUpdateUser = null
+    this.signInCalls = []
+    this.updateUserCalls = []
     this.calls = []
     this.storageCalls = []
     this.authListeners = []
@@ -45,11 +51,17 @@ export class FakeSupabase {
       this.authListeners.push(cb)
       return { data: { subscription: { unsubscribe: () => {} } } }
     },
-    signInWithPassword: async ({ email }: { email: string; password: string }) => {
+    signInWithPassword: async ({ email, password }: { email: string; password: string }) => {
+      this.signInCalls.push({ email, password })
       if (this.failSignIn) return { data: { session: null }, error: { message: 'Invalid login credentials' } }
       this.session = { user: { id: 'u1', email } }
       this.authListeners.forEach((cb) => cb('SIGNED_IN', this.session))
       return { data: { session: this.session }, error: null }
+    },
+    updateUser: async (attrs: { password?: string }) => {
+      this.updateUserCalls.push(attrs)
+      if (this.failUpdateUser) return { data: { user: null }, error: this.failUpdateUser }
+      return { data: { user: this.session?.user ?? null }, error: null }
     },
     signOut: async () => {
       this.session = null
